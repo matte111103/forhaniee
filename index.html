@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Valentine!</title>
+  <style>
+    :root {
+      --bg-from: #000000; /* black */
+      --bg-via: #333333; /* dark gray */
+      --bg-to: #ffffff;  /* white */
+      --rose-200: #fecdd3;
+      --rose-300: #fda4af;
+      --rose-500: #f43f5e;
+      --rose-600: #e11d48;
+      --zinc-900: #0a0a0a;
+      --zinc-600: #52525b;
+      --ring: rgba(0, 0, 0, 0.05);
+      --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: linear-gradient(to bottom, var(--bg-from), var(--bg-via), var(--bg-to));
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    main { position: relative; min-height: 100vh; overflow: hidden; }
+
+    /* Floating hearts container */
+    .hearts-bg { position: absolute; inset: 0; pointer-events: none; }
+    .heart { position: absolute; user-select: none; will-change: transform, opacity; display: inline-block; }
+    @keyframes floaty { 0% { transform: translateY(0px) scale(1); } 50% { transform: translateY(-18px) scale(1.03); } 100% { transform: translateY(0px) scale(1); } }
+
+    /* Center wrapper */
+    .center { position: relative; z-index: 10; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    
+
+    .card {
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 1.5rem;
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      outline: 1px solid var(--ring);
+      width: 560px; /* fixed absolute width */
+    }
+
+    /* Envelope styles */
+    .envelope { width: 320px; height: 220px; margin: 0 auto 1rem auto; position: relative; cursor: pointer; perspective: 1000px; user-select: none; }
+    .env-body { position: absolute; inset: 0; background: linear-gradient(180deg, #ffe4e6, #fecdd3); border-radius: 0.5rem; box-shadow: var(--shadow); }
+    .env-flap { position: absolute; left: 0; right: 0; top: 0; height: 60%; background: linear-gradient(180deg, #fda4af, #fecdd3); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top center; transition: transform 600ms cubic-bezier(0.19, 1, 0.22, 1); box-shadow: 0 8px 12px rgba(0,0,0,0.08); z-index: 2; }
+    .env-letter { position: absolute; left: 10%; right: 10%; bottom: 8%; top: 24%; background: #fff; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow); z-index: 1; }
+    .seal { font-size: 2rem; }
+    .hint { position: absolute; bottom: -32px; width: 100%; text-align: center; color: var(--zinc-600); font-size: 0.875rem; }
+    .envelope.open .env-flap { transform: rotateX(180deg); }
+    .envelope.open { animation: envRise 600ms ease forwards 300ms; }
+    @keyframes envRise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-260px); opacity: 0; pointer-events: none; } }
+
+    .title { text-align: center; color: var(--zinc-900); font-weight: 600; font-size: clamp(1.25rem, 2.5vw, 1.875rem); letter-spacing: -0.01em; }
+    .subtitle { text-align: center; color: var(--zinc-600); margin-top: 0.75rem; font-size: clamp(1rem, 2.2vw, 1.125rem); }
+
+    .divider { margin-top: 1.5rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+    .dot { height: 0.375rem; width: 0.375rem; border-radius: 9999px; background: var(--rose-300); }
+    .bar { height: 0.375rem; width: 2.5rem; border-radius: 9999px; background: var(--rose-200); }
+
+    .btn { margin-top: 0; width: 100%; border: none; border-radius: 1rem; background: var(--rose-500); color: white; padding: 1rem 1.5rem; font-size: 1.125rem; font-weight: 700; cursor: pointer; box-shadow: 0 10px 15px -3px rgba(244, 63, 94, 0.3), 0 4px 6px -4px rgba(244, 63, 94, 0.3); transition: transform 120ms ease, background 120ms ease; }
+    .btn + .btn { margin-top: 0.75rem; }
+    .btn:hover { transform: scale(1.01); background: var(--rose-600); }
+    .btn:active { transform: scale(0.99); }
+
+    .footer { text-align: center; margin-top: 1.25rem; font-size: 0.75rem; color: #71717a; }
+
+    .comment { text-align: center; margin-top: 0.75rem; font-size: 0.875rem; color: var(--rose-600); min-height: 1.25em; }
+    .gif-wrap { margin-top: 0.5rem; display: flex; justify-content: center; }
+    .gif-wrap img { max-width: 220px; max-height: 180px; border-radius: 0.75rem; box-shadow: var(--shadow); }
+
+    .extra-hearts { margin-top: 1.5rem; display: flex; justify-content: center; gap: 0.5rem; font-size: 1.125rem; opacity: 0.8; }
+
+    @keyframes bounce { 0%, 100% { transform: translateY(-25%); animation-timing-function: cubic-bezier(0.8,0,1,1); } 50% { transform: translateY(0); animation-timing-function: cubic-bezier(0,0,0.2,1); } }
+    .bounce { animation: bounce 1s infinite; }
+    .delay-120 { animation-delay: 120ms; }
+    .delay-240 { animation-delay: 240ms; }
+    .delay-360 { animation-delay: 360ms; }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- Floating hearts background -->
+    <div class="hearts-bg" id="hearts"></div>
+
+    <!-- Center content -->
+    <div class="center">
+      <div class="card-wrap">
+        <div class="card">
+          <!-- Envelope -->
+          <div class="envelope" id="envelope">
+            <div class="env-body"></div>
+            <div class="env-flap"></div>
+            <div class="env-letter">
+              <div class="seal">💌</div>
+              <div class="hint">Tap to open</div>
+            </div>
+          </div>
+          <div class="text" id="content" style="display:none">
+            <p class="title" id="title">Hi my love, I want to ask you something…</p>
+            <p class="subtitle" id="subtitle">Please be honest ha 😤❤️</p>
+
+            <div class="divider">
+              <span class="dot"></span>
+              <span class="bar"></span>
+              <span class="dot"></span>
+            </div>
+
+            <div id="controls"></div>
+
+            <p class="comment" id="noComment" style="display:none"></p>
+            <div class="gif-wrap"><img id="noGif" alt="reaction" style="display:none" /></div>
+            <p class="footer">Happy Valentines! made with love ❤️ (and a tiny bit of Honey Lemon)</p>
+          </div>
+        </div>
+
+        <div class="extra-hearts">
+          <span class="bounce">💗</span>
+          <span class="bounce delay-120">💖</span>
+          <span class="bounce delay-240">💞</span>
+          <span class="bounce delay-360">💘</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Steps content
+    const steps = [
+      { title: "Hi my love, I want to ask you something…", subtitle: "Please be honest ha 😤❤️", button: "Proceed" },
+      { title: "Will you be my Valentine? 💘", subtitle: "(No pressure… but yes is the correct answer 😌)", button: "Continue" },
+      { title: "YAYYYYY!!! 🎉🥰", subtitle: "I love you so much ❤️", button: "Replay" },
+    ];
+    const successGif = "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMjhkenFzam4wNzdqN3BibHJ6aGhtMjNpN2cwbHU1NGV4a3dxcmdjdSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/0wNNkiSqC9EOAt58Hh/giphy.gif";
+
+    let step = 0;
+
+    const titleEl = document.getElementById('title');
+    const subtitleEl = document.getElementById('subtitle');
+    const controlsEl = document.getElementById('controls');
+    const commentEl = document.getElementById('noComment');
+    const gifEl = document.getElementById('noGif');
+    const envelopeEl = document.getElementById('envelope');
+    const contentEl = document.getElementById('content');
+
+    const noReactions = [
+      { text: "uy, you don't love me?", gif: "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3dGRuNnEwN2F5c2RpNWhmemdrZzhuaXM5dXp6NWxuM2o5MnUzNzRuZyZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/Fr2UB3zizQSNWzCy52/giphy.gif" },
+      { text: "Sige na please 🥺", gif: "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3dGRuNnEwN2F5c2RpNWhmemdrZzhuaXM5dXp6NWxuM2o5MnUzNzRuZyZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/SH2GeSdLkdyxix7B7S/giphy.gif" },
+      { text: "Talagang no? 😤", gif: "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3dGRuNnEwN2F5c2RpNWhmemdrZzhuaXM5dXp6NWxuM2o5MnUzNzRuZyZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/3IXzpFl4UG4M0YwBHX/giphy.gif" },
+      { text: "di ka pwede mag NO!", gif: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExanoxanB5Y2NiM3RiNmM1ZHp2MXc0OHlsd3U4dHNvZ296dzBkeW1leCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/um5h9GDAoXw2I84h8p/giphy.gif" },
+      { text: "Hmm... di ata gumagana yung no", gif: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExanoxanB5Y2NiM3RiNmM1ZHp2MXc0OHlsd3U4dHNvZ296dzBkeW1leCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/UxES0P0wADBV5Msx0X/giphy.gif" },
+      { text: "mag YES ka!", gif: "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3dXFlb2g5dzBjdDlpb2ZqaHpsdHMweTA2OXBlbGgzZnFzeXB5Y2hmNCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/IeFB04H51Ntwtam8Y8/giphy.gif" },
+      { text: "Di pwede yan destiny says yes 😌", gif: "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3YzZsZnVtcWJtc3BtYmRpYjA5dnAyeGRreGxydGNkajV1NDh4aG9oNyZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/8LDvhGFHZEj7ALMM9L/giphy.gif" },
+      { text: "Last chance... yes?", gif: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExanoxanB5Y2NiM3RiNmM1ZHp2MXc0OHlsd3U4dHNvZ296dzBkeW1leCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/rZmWH1k7ESg3ccoUeP/giphy.gif" },
+    ];
+    let noCommentIdx = 0;
+
+    function renderStep() {
+      const current = steps[step];
+      titleEl.textContent = current.title;
+      subtitleEl.textContent = current.subtitle;
+
+      // Controls switch per step
+      controlsEl.innerHTML = '';
+      if (step === 1) {
+        // Yes / No phase
+        const yes = document.createElement('button');
+        yes.className = 'btn';
+        yes.textContent = 'Yes';
+        yes.addEventListener('click', () => {
+          step = 2;
+          renderStep();
+        });
+
+        const no = document.createElement('button');
+        no.className = 'btn';
+        no.textContent = 'No';
+        no.style.background = '#e11d48';
+
+        // Container stacked vertically (No starts below Yes inside the card)
+        const row = document.createElement('div');
+        row.style.display = 'flex';
+        row.style.flexDirection = 'column';
+        row.style.gap = '12px';
+        row.style.alignItems = 'stretch';
+        row.style.justifyContent = 'center';
+        row.appendChild(yes);
+        row.appendChild(no);
+        controlsEl.appendChild(row);
+
+        let isFloating = false;
+        const ensureFloating = () => {
+          if (isFloating) return;
+          // Switch No button to floating mode and attach to body
+          no.id = 'noBtnFloating';
+          no.style.position = 'fixed';
+          no.style.zIndex = '1000';
+          no.style.margin = '0';
+          no.style.minWidth = '120px';
+          no.style.width = 'auto';
+          document.body.appendChild(no);
+          isFloating = true;
+        };
+
+        // Make the No button dodge / move randomly across the whole screen
+        const moveNo = (withReaction = false) => {
+          ensureFloating();
+          const margin = 12;
+          const vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+          const vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+          const maxX = Math.max(margin, vw - no.offsetWidth - margin);
+          const maxY = Math.max(margin, vh - no.offsetHeight - margin);
+          const x = Math.random() * (maxX - margin) + margin;
+          const y = Math.random() * (maxY - margin) + margin;
+          no.style.left = x + 'px';
+          no.style.top = y + 'px';
+          no.style.transform = 'none';
+
+          if (withReaction) {
+            const idx = noCommentIdx % noReactions.length;
+            const reaction = noReactions[idx];
+            commentEl.style.display = 'block';
+            commentEl.textContent = reaction.text;
+            gifEl.src = reaction.gif;
+            gifEl.style.display = 'block';
+            noCommentIdx++;
+          }
+        };
+
+        // On hover/click, convert to floating and jump; keep jumping on subsequent attempts
+        no.addEventListener('mouseenter', () => moveNo(true));
+        no.addEventListener('mousedown', (e) => { e.preventDefault(); moveNo(true); });
+        no.addEventListener('click', (e) => { e.preventDefault(); moveNo(true); });
+
+        // Initially keep No below Yes (no random move yet)
+      } else if (step === 2) {
+        // Remove floating No button if present
+        const existingNo = document.getElementById('noBtnFloating');
+        if (existingNo && existingNo.parentNode) existingNo.parentNode.removeChild(existingNo);
+
+        // Hide reaction UI
+        commentEl.textContent = '';
+        commentEl.style.display = 'none';
+        gifEl.removeAttribute('src');
+        gifEl.style.display = 'none';
+
+        // Insert celebratory GIF above title
+        const existingSuccess = document.getElementById('successGifWrap');
+        if (existingSuccess && existingSuccess.parentNode) existingSuccess.parentNode.removeChild(existingSuccess);
+        const gifWrap = document.createElement('div');
+        gifWrap.className = 'gif-wrap';
+        gifWrap.id = 'successGifWrap';
+        const img = document.createElement('img');
+        img.src = successGif;
+        img.alt = 'celebrate';
+        img.style.maxHeight = '220px';
+        gifWrap.appendChild(img);
+        const textContainer = document.getElementById('content');
+        const titleNode = document.getElementById('title');
+        if (textContainer && titleNode) {
+          textContainer.insertBefore(gifWrap, titleNode);
+        }
+
+        // Replay button resets to envelope closed
+        const btn = document.createElement('button');
+        btn.className = 'btn';
+        btn.textContent = current.button;
+        btn.addEventListener('click', () => {
+          const existingNo2 = document.getElementById('noBtnFloating');
+          if (existingNo2 && existingNo2.parentNode) existingNo2.parentNode.removeChild(existingNo2);
+          commentEl.textContent = '';
+          commentEl.style.display = 'none';
+          gifEl.removeAttribute('src');
+          gifEl.style.display = 'none';
+          const sg = document.getElementById('successGifWrap');
+          if (sg && sg.parentNode) sg.parentNode.removeChild(sg);
+          const env = document.getElementById('envelope');
+          const content = document.getElementById('content');
+          if (env && content) {
+            env.classList.remove('open');
+            content.style.display = 'none';
+          }
+          step = 0;
+          renderStep();
+        });
+        controlsEl.appendChild(btn);
+      } else {
+        // Remove floating No button if present
+        const existingNo = document.getElementById('noBtnFloating');
+        if (existingNo && existingNo.parentNode) existingNo.parentNode.removeChild(existingNo);
+
+        // Reset reactions area when leaving the Yes/No step
+        commentEl.textContent = '';
+        commentEl.style.display = 'none';
+        gifEl.removeAttribute('src');
+        gifEl.style.display = 'none';
+
+        // Single action button for other steps
+        const btn = document.createElement('button');
+        btn.className = 'btn';
+        btn.textContent = current.button;
+        btn.addEventListener('click', () => {
+          if (step === 0) step = 1; else if (step === 2) step = 0; // replay loops
+          renderStep();
+        });
+        controlsEl.appendChild(btn);
+      }
+    }
+
+    // Generate floating hearts once
+    (function generateHearts() {
+      const container = document.getElementById('hearts');
+      const count = 70;
+      const frag = document.createDocumentFragment();
+
+      for (let i = 0; i < count; i++) {
+        const span = document.createElement('span');
+        span.className = 'heart';
+
+        const left = Math.random() * 100;   // %
+        const top = Math.random() * 100;    // %
+        const size = 12 + Math.random() * 26; // px
+        const opacity = 0.15 + Math.random() * 0.35;
+        const duration = 5 + Math.random() * 9; // s
+        const delay = Math.random() * 3; // s
+        const drift = (Math.random() - 0.5) * 60; // px
+
+        span.style.left = left + '%';
+        span.style.top = top + '%';
+        span.style.fontSize = size + 'px';
+        span.style.opacity = opacity.toString();
+        span.style.animation = `floaty ${duration}s ease-in-out ${delay}s infinite`;
+        span.style.transform = `translateX(${drift}px)`;
+        span.textContent = '💜';
+
+        frag.appendChild(span);
+      }
+
+      container.appendChild(frag);
+    })();
+
+    // Envelope open interaction: reveal content after flap anim
+    if (envelopeEl && contentEl) {
+      envelopeEl.addEventListener('click', () => {
+        if (!envelopeEl.classList.contains('open')) {
+          envelopeEl.classList.add('open');
+          setTimeout(() => { contentEl.style.display = 'block'; }, 700);
+        }
+      });
+    }
+
+    // Initial render
+    renderStep();
+  </script>
+</body>
+</html>
